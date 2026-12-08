@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script
+    type="module"
+    src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js">
+</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body id="top">
+   <link rel="stylesheet" href="css/fromscratch.css">
+    <section class="video-section">
+        <h2>How to play Pokemon</h2>
+
+        <div class="video-box">
+            <iframe
+                src="https://www.youtube.com/embed/eKC5PlYoboE"
+                title="YouTube video"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+    </section>
+    <div class="turn-guide">
+    <h2>Pokémon Turn Structure</h2>
+
+    <ol>
+        <li>
+            <strong>Draw Phase</strong>
+            <ul>
+                <li>Draw the top card of your deck at the start of your turn.</li>
+                <li>If your deck is empty and you cannot draw, you lose immediately.</li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>Main Phase</strong>
+            <p>You may perform your actions in any order, while following the once-per-turn limits.</p>
+
+            <ul>
+                <li>
+                    <strong>Once per turn:</strong>
+                    <ul>
+                        <li>Attach one Energy card from your hand to a Pokémon.</li>
+                        <li>Play one Supporter card.</li>
+                        <li>Play one Stadium card.</li>
+                        <li>Retreat your Active Pokémon.</li>
+                    </ul>
+                </li>
+                <li>
+                    <strong>Repeatable actions:</strong>
+                    <ul>
+                        <li>Play Basic Pokémon onto your Bench, up to the five-Pokémon limit.</li>
+                        <li>Evolve Pokémon that have been in play since the start of your turn.</li>
+                        <li>Play Trainer cards other than Supporter cards.</li>
+                        <li>Use Abilities marked “once during your turn,” following each Ability’s limit.</li>
+                    </ul>
+                </li>
+                <li>You can interleave actions freely—for example, play a Basic Pokémon, attach Energy, then play a Supporter.</li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>Attack Phase</strong>
+            <ul>
+                <li>Attack your opponent’s Active Pokémon, or declare that you are done.</li>
+                <li>Attacking ends your turn.</li>
+            </ul>
+        </li>
+
+        <li>
+            <strong>Pokémon Checkup</strong>
+            <ul>
+                <li>After your turn ends, resolve effects that occur during Pokémon Checkup.</li>
+            </ul>
+        </li>
+    </ol>
+</div>
+<a class="back-to-top" href="#top">Back to top ↑</a>
+<section class="tableau-section">
+    <h2>Interactive Tableau Graph</h2>
+
+    <div class="tableau-box">
+        <tableau-viz
+            src="https://public.tableau.com/views/RegionalSampleWorkbook/Storms"
+            toolbar="bottom"
+            hide-tabs>
+        </tableau-viz>
+    </div>
+</section>
+<section class="site-links">
+    <a class="site-card" href="index.html">
+        <img src="assets/IMG_0178.jpg" alt="Photo linking to my professional website">
+        <span>Visit My Professional Website</span>
+    </a>
+
+    <a class="site-card" href="even-odd-sorting-game.html">
+        <img src="assets/img/IMG_0184.jpg" alt="Photo linking to the Pokémon card sorting game">
+        <span>Play the Pokémon Sorting Game</span>
+    </a>
+</section>
+</body>
+</html>

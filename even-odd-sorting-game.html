@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7ff">
+  <title>Item or Supporter? Pokémon Card Sorting Game</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17233b;
+      --muted: #66738c;
+      --blue: #3867e8;
+      --blue-dark: #244bb8;
+      --surface: #fff;
+      --line: #dce4f2;
+      --good: #188553;
+      --bad: #c43e4d;
+      --shadow: 0 18px 48px rgba(35, 57, 101, .12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 12% 12%, rgba(120, 162, 255, .2), transparent 32rem),
+        radial-gradient(ellipse at 88% 90%, rgba(179, 151, 255, .16), transparent 30rem),
+        #f4f7ff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .game {
+      width: min(100%, 790px);
+      padding: clamp(22px, 5vw, 44px);
+      border: 1px solid rgba(220, 228, 242, .9);
+      border-radius: 28px;
+      background: rgba(255, 255, 255, .96);
+      box-shadow: var(--shadow);
+    }
+    header { text-align: center; }
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--blue);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 6vw, 3rem);
+      letter-spacing: -.045em;
+      line-height: 1.08;
+    }
+    .intro { max-width: 500px; margin: 14px auto 0; color: var(--muted); line-height: 1.55; }
+    .score-panel {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 28px 0 20px;
+      padding: 15px 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #f8faff;
+    }
+    .score-label { color: var(--muted); font-weight: 650; }
+    .score { color: var(--blue-dark); font-size: 1.15rem; font-weight: 850; }
+    .progress-track { width: min(42%, 190px); height: 9px; overflow: hidden; border-radius: 99px; background: #e3eafa; }
+    .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #5686ff, #835fea); transition: width .25s ease; }
+    .play-area { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .card-stage {
+      grid-column: 1 / -1;
+      min-height: 380px;
+      padding: 20px;
+      display: grid;
+      place-items: center;
+      border: 2px dashed #b9c8e5;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #f7faff, #edf3ff);
+    }
+    .card-to-sort {
+      width: min(100%, 230px);
+      padding: 0;
+      border: 0;
+      border-radius: 13px;
+      background: transparent;
+      box-shadow: 0 12px 25px rgba(30, 48, 86, .22);
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      transition: transform .16s ease, opacity .16s ease;
+    }
+    .card-to-sort:active { cursor: grabbing; }
+    .card-to-sort.dragging { opacity: .55; transform: scale(.96); }
+    .card-to-sort img { display: block; width: 100%; height: auto; border-radius: 13px; pointer-events: none; }
+    .drag-hint { margin: 12px 0 0; color: var(--muted); font-size: .9rem; text-align: center; }
+    .folder {
+      min-height: 136px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 2px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      cursor: pointer;
+      color: var(--ink);
+      font: inherit;
+      transition: transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .folder:hover { transform: translateY(-2px); border-color: #9db4e9; }
+    .folder.drag-over { border-color: var(--blue); background: #eef3ff; transform: scale(1.02); }
+    .folder:focus-visible, .card-to-sort:focus-visible, button:focus-visible, .back-link:focus-visible { outline: 3px solid #9bb7ff; outline-offset: 3px; }
+    .folder-icon { font-size: 2rem; line-height: 1; }
+    .folder-label { font-weight: 800; font-size: 1.05rem; }
+    .folder small { color: var(--muted); font-size: .8rem; }
+    .message { min-height: 28px; margin: 18px 0 0; text-align: center; color: var(--muted); font-weight: 650; }
+    .message.good { color: var(--good); }
+    .message.bad { color: var(--bad); }
+    .win-panel { padding: 26px 10px 8px; text-align: center; }
+    .win-panel h2 { margin: 0; font-size: 2rem; letter-spacing: -.03em; }
+    .win-panel p { margin: 8px 0 20px; color: var(--muted); }
+    button { font: inherit; }
+    #playAgain {
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--blue);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(56, 103, 232, .22);
+    }
+    #playAgain:hover { background: var(--blue-dark); }
+    .back-row { margin-top: 26px; text-align: center; }
+    .back-link { color: var(--blue-dark); font-weight: 750; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 480px) {
+      body { padding: 14px; }
+      .game { border-radius: 22px; }
+      .folder { min-height: 122px; }
+      .score-panel { flex-wrap: wrap; }
+      .progress-track { width: 100%; order: 3; }
+      .card-stage { min-height: 340px; }
+      .card-to-sort { width: min(100%, 205px); }
+    }
+  </style>
+</head>
+<body>
+  <main class="game">
+    <header>
+      <p class="eyebrow">Pokémon card sorting challenge</p>
+      <h1>Item or Supporter?</h1>
+      <p class="intro">Drag each card into the correct folder. Get five cards right to win! On a phone or tablet, tap a folder instead.</p>
+    </header>
+
+    <section class="score-panel" aria-label="Game progress">
+      <span class="score-label">Correct answers</span>
+      <span class="score"><span id="score">0</span> / <span id="goal">5</span></span>
+      <div class="progress-track" role="progressbar" aria-label="Progress to winning" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <section class="play-area" id="playArea" aria-label="Pokémon card sorting game">
+      <div class="card-stage">
+        <div>
+          <div class="card-to-sort" id="cardToSort" draggable="true" tabindex="0" role="button" aria-label="Pokémon card to sort. Drag it or choose a folder.">
+            <img id="cardImage" src="" alt="Pokémon trading card to sort">
+          </div>
+          <p class="drag-hint">Drag the card or choose a folder</p>
+        </div>
+      </div>
+      <button class="folder" type="button" data-category="item" aria-label="Sort into Item folder">
+        <span class="folder-icon" aria-hidden="true">📁</span>
+        <span class="folder-label">Item</span>
+        <small>Trainer Item cards</small>
+      </button>
+      <button class="folder" type="button" data-category="supporter" aria-label="Sort into Supporter folder">
+        <span class="folder-icon" aria-hidden="true">📁</span>
+        <span class="folder-label">Supporter</span>
+        <small>Trainer Supporter cards</small>
+      </button>
+    </section>
+
+    <p class="message" id="message" aria-live="polite">Choose the correct folder for this card.</p>
+
+    <section class="win-panel" id="winPanel" hidden aria-live="polite">
+      <h2>You win! 🎉</h2>
+      <p>You sorted five Pokémon cards correctly.</p>
+      <button type="button" id="playAgain">Play again</button>
+    </section>
+
+    <div class="back-row">
+      <!-- Change index.html to the filename of the page you want to link back to. -->
+      <a class="back-link" href="fromscratch.html">← Back to the main page</a>
+    </div>
+  </main>
+
+  <script>
+    // GAME SETTINGS: change the winning score or edit the cards below.
+    // Put each image file in the pokemon-card-images folder and update its path.
+    const GAME = {
+      goal: 5,
+      cards: [
+        { name: "Potion", category: "item", image: "pokemon-card-images/potion.png" },
+        { name: "Quick Ball", category: "item", image: "pokemon-card-images/quick-ball.png" },
+        { name: "Nest Ball", category: "item", image: "pokemon-card-images/nest-ball.png" },
+        { name: "Ultra Ball", category: "item", image: "pokemon-card-images/ultra-ball.png" },
+        { name: "Escape Rope", category: "item", image: "pokemon-card-images/escape-rope.png" },
+        { name: "Hop", category: "supporter", image: "pokemon-card-images/hop.png" },
+        { name: "Bede", category: "supporter", image: "pokemon-card-images/bede.png" },
+        { name: "Marnie", category: "supporter", image: "pokemon-card-images/marnie.png" },
+        { name: "Professor's Research", category: "supporter", image: "pokemon-card-images/professors-research.png" },
+        { name: "Team Yell Grunt", category: "supporter", image: "pokemon-card-images/team-yell-grunt.png" }
+      ]
+    };
+
+    let score = 0;
+    let currentCard = null;
+    let cardDeck = [];
+    let roundLocked = false;
+
+    const cardNode = document.getElementById("cardToSort");
+    const cardImage = document.getElementById("cardImage");
+    const scoreNode = document.getElementById("score");
+    const messageNode = document.getElementById("message");
+    const winPanel = document.getElementById("winPanel");
+    const playArea = document.getElementById("playArea");
+    const progress = document.querySelector('[role="progressbar"]');
+
+    function shuffle(cards) {
+      const shuffled = [...cards];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function drawCard() {
+      if (cardDeck.length === 0) cardDeck = shuffle(GAME.cards);
+      currentCard = cardDeck.pop();
+      cardImage.src = currentCard.image;
+      cardImage.alt = `${currentCard.name} Pokémon trading card`;
+      cardNode.setAttribute("aria-label", `${currentCard.name} Pokémon trading card. Drag it or choose a folder.`);
+    }
+
+    function setMessage(text, kind = "") {
+      messageNode.textContent = text;
+      messageNode.className = `message ${kind}`.trim();
+    }
+
+    function chooseCategory(category) {
+      if (roundLocked || !currentCard || !winPanel.hidden) return;
+      if (category === currentCard.category) {
+        score += 1;
+        scoreNode.textContent = score;
+        progress.setAttribute("aria-valuenow", score);
+        document.getElementById("progressFill").style.width = `${(score / GAME.goal) * 100}%`;
+        roundLocked = true;
+        setMessage("Correct! Nice sorting. ✨", "good");
+        if (score >= GAME.goal) {
+          playArea.hidden = true;
+          winPanel.hidden = false;
+        } else {
+          window.setTimeout(() => {
+            drawCard();
+            setMessage("Choose the correct folder for this card.");
+            roundLocked = false;
+          }, 650);
+        }
+      } else {
+        setMessage("Not quite. Try the other folder!", "bad");
+      }
+    }
+
+    document.querySelectorAll(".folder").forEach(folder => {
+      folder.addEventListener("click", () => chooseCategory(folder.dataset.category));
+      folder.addEventListener("dragover", event => {
+        event.preventDefault();
+        folder.classList.add("drag-over");
+      });
+      folder.addEventListener("dragleave", () => folder.classList.remove("drag-over"));
+      folder.addEventListener("drop", event => {
+        event.preventDefault();
+        folder.classList.remove("drag-over");
+        chooseCategory(folder.dataset.category);
+      });
+    });
+
+    cardNode.addEventListener("dragstart", event => {
+      if (roundLocked) { event.preventDefault(); return; }
+      cardNode.classList.add("dragging");
+      event.dataTransfer.setData("text/plain", currentCard.name);
+      event.dataTransfer.effectAllowed = "move";
+    });
+    cardNode.addEventListener("dragend", () => cardNode.classList.remove("dragging"));
+    cardNode.addEventListener("keydown", event => {
+      if (event.key === "1") chooseCategory("item");
+      if (event.key === "2") chooseCategory("supporter");
+    });
+    document.getElementById("playAgain").addEventListener("click", startGame);
+
+    function startGame() {
+      score = 0;
+      roundLocked = false;
+      cardDeck = shuffle(GAME.cards);
+      scoreNode.textContent = "0";
+      document.getElementById("goal").textContent = GAME.goal;
+      progress.setAttribute("aria-valuemax", GAME.goal);
+      progress.setAttribute("aria-valuenow", "0");
+      document.getElementById("progressFill").style.width = "0%";
+      playArea.hidden = false;
+      winPanel.hidden = true;
+      drawCard();
+      setMessage("Choose the correct folder for this card.");
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
